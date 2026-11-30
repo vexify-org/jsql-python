@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.event_name != 'push' && github.event_name != 'repository_dispatch'
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -39,9 +39,14 @@ jobs:
 
       - name: Resolve versions
         id: resolve
+        env:
+          DISPATCH_TAG: ${{ github.event.client_payload.tag }}
         run: |
           python -m pip install --quiet packaging
-          TARGET=$(npm view jsql-neo version)
+          TARGET="${DISPATCH_TAG#v}"
+          if [ -z "$TARGET" ]; then
+            TARGET=$(npm view jsql-neo version)
+          fi
           python - "$TARGET" <<'PY'
           import os
           import re
@@ -99,15 +104,14 @@ jobs:
     needs: [sync]
     if: |
       always() && (
-        github.event_name == 'repository_dispatch' ||
-        (needs.sync.result == 'skipped') ||
-        (needs.sync.result == 'success' && needs.sync.outputs.publish == 'true')
+        (needs.sync.result == 'success' && needs.sync.outputs.publish == 'true') ||
+        (github.event_name == 'push' && needs.sync.result == 'skipped')
       )
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'push' && github.ref || (github.event_name == 'repository_dispatch' && github.event.client_payload.tag) || 'main' }}
+          ref: ${{ github.event_name == 'push' && github.ref || 'main' }}
 
       - uses: actions/setup-python@v7
         with:

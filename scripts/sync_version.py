@@ -29,11 +29,6 @@ def main():
     text = re.sub(r"\b\d+\.\d+\.\d+\b", version, text)
     readme.write_text(text)
 
-    ci = Path(".github/workflows/ci.yml")
-    text = ci.read_text()
-    text = re.sub(r"jsql-neo@\d+\.\d+\.\d+", "jsql-neo@%s" % version, text)
-    ci.write_text(text)
-
     print("version references updated to %s" % version)
 
 
