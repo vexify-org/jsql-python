@@ -18,7 +18,7 @@ Then install the Python package:
 pip install jsql-neo
 ```
 
-Requires Node.js 18+ and `jsql-neo` >= 6.10.2.
+Requires Node.js 18+ and `jsql-neo` >= 6.10.3.
 
 ## CLI
 
@@ -94,8 +94,8 @@ The package locates the npm package from the current directory
 
 ## Versioning
 
-The Python package version mirrors the npm package (`6.10.2`). The Python
-wrapper only needs `jsql-neo >= 6.10.2`.
+The Python package version mirrors the npm package (`6.10.3`). The Python
+wrapper only needs `jsql-neo >= 6.10.3`.
 
 ## License
 
